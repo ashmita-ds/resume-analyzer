@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from fastapi import File,UploadFile
 from app.services import extract_text
-from app.parser import extract_details, extract_skills,extract_summary
+from app.parser import extract_details, extract_skills
 from app.schemas import ResumeDetails
+from app.llm import analyze_resume
 router=APIRouter()
 @router.get("/")
 def home():
@@ -35,14 +36,15 @@ def parseresume(file: UploadFile=File(...)):
 
         text = extract_text(pdf_bytes)
         details = extract_details(text)
-        skills=extract_skills(text)
+        skills = extract_skills(text)
+        analysis = analyze_resume(text)
         if not text.strip():
             raise HTTPException(
                 status_code=400,
                 detail="The uploaded PDF contains no readable text."
             )
 
-        return ResumeDetails(**details, skills=skills)
+        return ResumeDetails(**details, skills=skills, analysis=analysis)
 
     except HTTPException:
         # Re-raise HTTPExceptions unchanged

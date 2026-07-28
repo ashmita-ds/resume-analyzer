@@ -1,4 +1,5 @@
 import os
+import json
 from dotenv import load_dotenv
 from groq import Groq
 load_dotenv()
@@ -7,16 +8,36 @@ client = Groq(
 )
 def analyze_resume(resume_text:str) ->  str:
     prompt = f"""
-You are an experienced technical recruiter.
+You are an expert technical recruiter.
 
 Analyze the following resume.
 
-Provide:
+Return ONLY valid JSON.
 
-1. A short professional summary.
-2. Three strengths.
-3. Three weaknesses.
-4. Five suggested improvements.
+Do not include markdown.
+
+Do not include explanations.
+
+The JSON must follow EXACTLY this format:
+
+{{
+    "summary": "...",
+    "strengths": [
+        "...",
+        "...",
+        "..."
+    ],
+    "weaknesses": [
+        "...",
+        "...",
+        "..."
+    ],
+    "recommendations": [
+        "...",
+        "...",
+        "..."
+    ]
+}}
 
 Resume:
 
@@ -32,4 +53,5 @@ Resume:
         ],
         temperature=0.3
     )
-    return response.choices[0].message.content
+    content = response.choices[0].message.content
+    return json.loads(content)

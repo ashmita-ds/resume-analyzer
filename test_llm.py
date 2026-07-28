@@ -13,4 +13,8 @@ Built machine learning projects using Python and FastAPI.
 
 result = analyze_resume(resume)
 
-print(result)
+print(type(result))
+
+print(result["summary"])
+
+print(result["strengths"])
